@@ -33,18 +33,28 @@ internal class BootstrapFunctionalTest {
         assertTrue(result.output.contains("NeoForge main compilation includes client game classes"))
         assertArtifacts()
 
-        val launchFiles = directory.resolve("versions/26.3-neoforge/build").toFile().walkTopDown()
-            .filter { it.isFile && it.extension in setOf("txt", "args", "properties", "sh", "bat") }
-            .map { it.readText().replace('\\', '/') }.toList().joinToString("\n")
+        val launchDirectory = directory.resolve("versions/26.3-neoforge/build/moddev")
+        val launchScript = listOf("runClient.sh", "runClient.cmd")
+            .map(launchDirectory::resolve)
+            .single { Files.isRegularFile(it) }
+        val launchCommand = Files.readString(launchScript).replace('\\', '/')
+        // Batch scripts double percent signs before passing mod-folder groups to Java.
+        val modPrefix = if (launchScript.toString().endsWith(".cmd")) "fixture%%%%" else "fixture%%"
+
         listOf("main", "client").forEach { sourceSet ->
-            val output = "versions/26.3-neoforge/build/classes/java/$sourceSet"
-            assertTrue(launchFiles.contains(output), "Prepared NeoForge run must include $sourceSet output")
+            val output = directory.resolve("versions/26.3-neoforge/build/classes/java/$sourceSet")
+                .toString().replace('\\', '/')
+            assertTrue(
+                launchCommand.contains("$modPrefix$output"),
+                "Prepared NeoForge run must group $sourceSet output: $launchCommand",
+            )
         }
-        assertTrue(launchFiles.contains("fixture%%"), "The native run must group the mod's outputs")
     }
 
     @Test
     fun `Groovy Maven markers build detached sources without composite substitution`() {
+        val gradleUserHome = System.getProperty("modkit.isolatedGradleUserHome")
+
         fixture.create(kotlin = false, composite = false)
         fixture.write("stonecutter.gradle", """
             plugins { id "dev.bvengo.modkit.controller" }
@@ -53,7 +63,7 @@ internal class BootstrapFunctionalTest {
 
         val result = fixture.run(
             "buildAll", ":26.3-fabric:probe", ":26.3-neoforge:probe",
-            "--gradle-user-home", directory.resolve("gradle-home").toString(),
+            "--gradle-user-home", gradleUserHome,
         )
 
         assertTrue(result.output.contains("PROBE fabric fabric"), result.output)
@@ -63,7 +73,7 @@ internal class BootstrapFunctionalTest {
 
         val cachedBuild = arrayOf(
             "buildAll", "--configuration-cache",
-            "--gradle-user-home", directory.resolve("gradle-home").toString(),
+            "--gradle-user-home", gradleUserHome,
         )
         fixture.run(*cachedBuild)
         val reused = fixture.run(*cachedBuild)

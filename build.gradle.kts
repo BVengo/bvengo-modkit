@@ -73,6 +73,8 @@ val functionalTest = tasks.register<Test>("functionalTest") {
     }
     systemProperty("modkit.projectDirectory", layout.projectDirectory.asFile.absolutePath)
     systemProperty("modkit.testRepository", layout.buildDirectory.dir("test-maven").get().asFile.absolutePath)
+    // TestKit daemons outlive individual JUnit temporary project directories.
+    systemProperty("modkit.isolatedGradleUserHome", temporaryDir.resolve("maven-gradle-home").absolutePath)
     maxHeapSize = "512m"
     testLogging {
         events("passed", "failed", "skipped")

@@ -234,6 +234,7 @@ internal class StaticSideCheckerFunctionalTest {
         val checker = Checker(
             logger, loader, Checker.Option.FAIL_ON_MISSING_CLASSES,
             Checker.Option.FAIL_ON_VIOLATION, Checker.Option.FAIL_ON_UNRESOLVABLE_SIGNATURES,
+            Checker.Option.DISABLE_CLASSLOADING_CACHE,
         )
         checker.parseSignaturesString("net.minecraft.client.**")
         checker.addClassToCheck(classFile.toFile())
