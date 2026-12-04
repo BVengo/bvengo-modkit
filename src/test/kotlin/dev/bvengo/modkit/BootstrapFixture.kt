@@ -7,7 +7,7 @@ import java.nio.file.Path
 
 /** Creates real consumer builds without injecting the plugin classpath. */
 internal class BootstrapFixture(private val directory: Path) {
-    fun create(kotlin: Boolean, composite: Boolean) {
+    fun create(kotlin: Boolean, composite: Boolean, separateLoaderArtifacts: Boolean = true) {
         val implementation = Path.of(System.getProperty("modkit.projectDirectory")).toUri()
         val repository = Path.of(System.getProperty("modkit.testRepository")).toUri()
         val bootstrap = if (composite) "includeBuild(java.io.File(java.net.URI(\"$implementation\")).absolutePath)" else ""
@@ -32,6 +32,7 @@ internal class BootstrapFixture(private val directory: Path) {
             org.gradle.jvmargs=-Xmx1G
             org.gradle.workers.max=2
         """)
+        val packaging = if (separateLoaderArtifacts) "[packaging]\ncombined_loaders = false" else ""
         write("mod.toml", """
             schema = 1
             [mod]
@@ -42,6 +43,7 @@ internal class BootstrapFixture(private val directory: Path) {
             minecraft = ["26.3"]
             loaders = ["fabric", "neoforge"]
             vcs = "26.3-fabric"
+            $packaging
         """)
         write(if (kotlin) "stonecutter.gradle.kts" else "stonecutter.gradle", """
             plugins { id("dev.bvengo.modkit.controller") }

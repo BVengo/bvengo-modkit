@@ -64,14 +64,14 @@ internal object ManifestOptions {
     }
 
     fun packaging(table: TomlTable?): Packaging {
-        table?.checkKeys(setOf("licence_file", "licence_entry"), "packaging")
+        table?.checkKeys(setOf("licence_file", "licence_entry", "combined_loaders"), "packaging")
         val file = table?.getString("licence_file")
         val entry = table?.getString("licence_entry")
         file?.let { relativePath(it, "packaging.licence_file") }
         entry?.let { relativePath(it, "packaging.licence_entry") }
         require(entry == null || file != null) { "packaging.licence_entry requires licence_file" }
 
-        return Packaging(file, entry)
+        return Packaging(file, entry, table?.getBoolean("combined_loaders") ?: true)
     }
 
     fun publication(table: TomlTable?): Boolean {

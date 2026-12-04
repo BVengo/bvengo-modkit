@@ -23,7 +23,7 @@ internal class MetadataFunctionalTest {
     @Test
     fun `manifest resources and publications build incrementally with configuration cache`() {
         val fixture = BootstrapFixture(directory)
-        fixture.create(kotlin = true, composite = false)
+        fixture.create(kotlin = true, composite = false, separateLoaderArtifacts = false)
         Files.delete(directory.resolve("src/main/resources/fabric.mod.json"))
         val original = Files.readString(directory.resolve("mod.toml")) + """
 
@@ -31,6 +31,7 @@ internal class MetadataFunctionalTest {
             modmenu = true
             annotations = { loaders = ["neoforge"] }
             [packaging]
+            combined_loaders = false
             licence_file = "LICENSE.md"
             licence_entry = "LICENSE_fixture"
             [publishing]

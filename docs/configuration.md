@@ -95,3 +95,38 @@ From the mod directory:
 Native runs use `run/<loader>/<minecraft>/<run name>`. Each version and run
 type has separate worlds, settings and Gradle task outputs. Files in older run
 directories are preserved and are not moved automatically.
+
+## Combined loader downloads
+
+Projects declaring both loaders produce one combined Fabric/NeoForge binary per
+Minecraft baseline by default. To retain separate downloads:
+
+```toml
+[packaging]
+combined_loaders = false
+licence_file = "LICENSE.md"
+```
+
+With both loaders declared, `buildAll` places only combined
+installable binaries in `build/libs`. Native loader binaries and source archives
+remain in `build/loader-libs`. Direct target builds and Maven publications retain
+their loader-specific names and dependencies. Single-loader projects keep their
+existing collection behaviour.
+
+The merger keeps class names and public APIs intact. It deduplicates identical
+entries, retains both descriptors, entry points and licences, and preserves
+Fabric's split-environment manifest attributes. Duplicate classes may differ only
+in copied Minecraft nested-type public visibility metadata introduced by
+NeoForge patches. The Fabric class bytes are retained in that case. Other class
+or resource conflicts, signed inputs and conflicting manifest attributes fail
+the build. Put loader-specific behaviour in distinct platform classes rather
+than selecting one implementation during packaging.
+
+This packaging requires the existing unremapped 26.x targets. It does not combine
+Minecraft baselines or remove the need to test both loaders. Test the combined
+binaries with real consumers before publishing, including dedicated-server
+behaviour where supported.
+
+Use `-Pmodcore.artifacts=../bvengo-modcore/build/loader-libs` for local consumer
+compilation. Existing arguments pointing to `build/libs` also search its sibling
+`loader-libs` directory. Consumers still require a separate installed ModCore JAR.

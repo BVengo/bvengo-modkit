@@ -47,8 +47,13 @@ internal object TargetDependencies {
 
     private fun configureModCoreRepository(project: Project) {
         project.providers.gradleProperty("modcore.artifacts").orNull?.let { path ->
+            val directory = project.rootProject.file(path)
             project.repositories.flatDir {
-                dirs(project.rootProject.file(path))
+                dirs(directory)
+                // Keep existing build/libs arguments working when downloads are combined.
+                if (directory.name == "libs") {
+                    dirs(directory.resolveSibling("loader-libs"))
+                }
                 content { includeGroup("dev.bvengo") }
             }
         }

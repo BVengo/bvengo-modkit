@@ -11,6 +11,12 @@ internal object TargetArtifacts {
             isCanBeResolved = false
             isTransitive = false
         }
+        project.configurations.create("modkitBinary") {
+            isCanBeConsumed = true
+            isCanBeResolved = false
+            isTransitive = false
+            outgoing.artifact(project.tasks.named("jar", Jar::class.java))
+        }
         listOf("jar", "sourcesJar").forEach { taskName ->
             artifacts.outgoing.artifact(project.tasks.named(taskName, Jar::class.java))
         }

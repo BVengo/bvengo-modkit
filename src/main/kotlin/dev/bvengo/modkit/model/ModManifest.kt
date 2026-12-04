@@ -45,7 +45,11 @@ data class MixinMetadata(
 )
 
 /** Archive options remain overridable through the native Gradle extension. */
-data class Packaging(val licenceFile: String? = null, val licenceEntry: String? = null)
+data class Packaging(
+    val licenceFile: String? = null,
+    val licenceEntry: String? = null,
+    val combinedLoaders: Boolean = true,
+)
 
 /** Version overrides never enable a dependency or change its platform applicability. */
 data class DependencyOverrides(

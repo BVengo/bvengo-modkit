@@ -20,6 +20,8 @@ dependencies {
     implementation("net.fabricmc:fabric-loom:1.17.21")
     implementation("net.neoforged:moddev-gradle:2.0.147")
     implementation("org.tomlj:tomlj:1.1.1")
+    // Compare class structure without relocating public consumer APIs.
+    implementation("org.ow2.asm:asm:9.10.1")
 
     testImplementation(gradleTestKit())
     testImplementation(platform("org.junit:junit-bom:5.12.2"))

@@ -72,12 +72,13 @@ jobs:
           fi
           sh ./gradlew --no-daemon --no-parallel --max-workers=2 --console=plain \
             -Pmodkit.includeBuild=.ci/modkit "${dependency_arguments[@]}" buildAll
-      - name: Retain binary and source JARs
+      - name: Retain release JARs, loader archives and compatibility report
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: jars-${{ runner.os }}
           path: |
             build/libs/*.jar
+            build/loader-libs/*.jar
             build/modkit/compatibility.json
           if-no-files-found: error
           retention-days: 14

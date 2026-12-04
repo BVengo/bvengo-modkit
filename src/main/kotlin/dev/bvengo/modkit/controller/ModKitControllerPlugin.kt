@@ -51,6 +51,9 @@ class ModKitControllerPlugin : Plugin<Project> {
             duplicatesStrategy = DuplicatesStrategy.FAIL
             dependsOn(manifest.targets.map { ":${it.projectName}:build" })
         }
+        if (manifest.packaging.combinedLoaders && manifest.targets.map { it.loader }.distinct().size > 1) {
+            CombinedArtifacts.configure(project, manifest, collect)
+        }
         val build = project.tasks.register("build") {
             group = "build"
             description = "Builds every explicitly declared target."
