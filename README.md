@@ -1,94 +1,26 @@
 # ModKit
 
-Shared Gradle tooling for BVengo's Minecraft mods. Requires Java 25 and Gradle
-9.6.0. Includes Minecraft 26.1, 26.2 and 26.3 targets for Fabric and NeoForge.
-
-## Setup
-
-Keep the Gradle wrapper in each mod. ModKit is not published yet, so use an
-explicit composite build or a local Maven installation.
-
-`settings.gradle.kts`
-
-```kotlin
-pluginManagement {
-    providers.gradleProperty("modkit.includeBuild").orNull?.let { includeBuild(it) }
-    repositories {
-        providers.gradleProperty("modkit.repository").orNull?.let { maven(it) }
-        maven("https://maven.kikugie.dev/releases")
-        maven("https://maven.fabricmc.net/")
-        maven("https://maven.neoforged.net/releases/")
-        mavenCentral()
-        gradlePluginPortal()
-    }
-}
-plugins { id("dev.bvengo.modkit.settings") version "0.1.0" }
-rootProject.name = "example"
-```
-
-`build.gradle.kts`
-
-```kotlin
-plugins { id("dev.bvengo.modkit.target") }
-```
-
-`stonecutter.gradle.kts`
-
-```kotlin
-plugins { id("dev.bvengo.modkit.controller") }
-stonecutter.active("26.3-fabric")
-```
-
-`mod.toml`
-
-```toml
-schema = 1
-
-[mod]
-id = "example"
-group = "dev.bvengo"
-version = "1.0.0"
-
-[targets]
-minecraft = ["26.3"]
-loaders = ["fabric", "neoforge"]
-vcs = "26.3-fabric"
-
-[dependencies]
-fabric_api = true
-modmenu = true
-annotations = { loaders = ["neoforge"] }
-
-[packaging]
-licence_file = "LICENSE.md"
-
-[publishing]
-maven = true
-
-[metadata]
-name = "Example"
-description = "An example mod."
-licence = "All Rights Reserved"
-environment = "client"
-authors = ["Example author"]
-
-[metadata.entrypoints]
-client = ["example.FabricEntrypoint"]
-modmenu = ["example.ModMenuIntegration"]
-
-[metadata.fabric.depends]
-fabric-api = "*"
-
-[metadata.fabric.recommends]
-modmenu = "*"
-
-[metadata.neoforge.depends]
-bvengomodcore = "[0.1.0,0.2.0)"
-
-[metadata.mixins]
-package = "example.mixin"
-client = ["ExampleMixin"]
-```
+Shared Gradle tooling for BVengo's Fabric and NeoForge mods. Supports stable
+Minecraft releases from 26.1 through 26.3, including patch releases.
 
 ## Running
-From the mod directory, run `./gradlew -Pmodkit.includeBuild=../bvengo-modkit buildAll`.
+
+Requires Java 25. Use the included Gradle 9.6.0 wrapper.
+
+- `./gradlew check`: unit tests, functional tests and plugin validation.
+- `./gradlew runtimeTest -Pmodkit.test.acceptEula=true`: game runtime tests.
+- `./gradlew publishToMavenLocal`: install the plugins locally.
+
+Runtime tests need a graphical session and acceptance of the Minecraft EULA.
+
+## Using ModKit
+
+ModKit is not published yet. Configure a consumer using the
+[setup guide](docs/configuration.md), then run from that mod's directory:
+
+```sh
+./gradlew -Pmodkit.includeBuild=../bvengo-modkit buildAll
+```
+
+See [Minecraft compatibility](docs/compatibility.md) for version ranges and
+independent dependency baselines.

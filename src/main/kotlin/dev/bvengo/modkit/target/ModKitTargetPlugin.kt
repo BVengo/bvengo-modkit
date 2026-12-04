@@ -46,6 +46,22 @@ class ModKitTargetPlugin : Plugin<Project> {
             "minecraft_range" to (manifest.compatibility[target.minecraft]?.get(target.loader) ?: pins.minecraftRange),
         ))
 
+        if (manifest.compatibility[target.minecraft]?.containsKey(target.loader) != true) {
+            val supported = manifest.supportedMinecraft.getValue(target.projectName)
+
+            val minecraftRange = when (target.loader) {
+                "fabric" -> if (supported.size == 1) {
+                    "=${supported.single()}"
+                } else {
+                    ">=${supported.first()} <=${supported.last()}"
+                }
+                else -> supported.joinToString(",") { "[$it]" }
+            }
+
+            extension.metadataProperties.put("minecraft_versions", supported.joinToString(","))
+            extension.metadataProperties.put("minecraft_range", minecraftRange)
+        }
+
         project.extensions.getByType(BasePluginExtension::class.java).archivesName
             .convention(extension.archiveName)
         project.repositories.mavenCentral()

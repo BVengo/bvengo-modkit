@@ -3,15 +3,16 @@ version = "26.1"
 java = 25
 
 [fabric]
-minecraft_range = ">=26.1 <26.2"
-loader = "0.18.4"
+minecraft_range = "=26.1"
+loader = "0.19.5"
 
 [fabric.dependencies]
+yacl = "3.9.7+26.1-fabric"
 fabric_api = "0.145.1+26.1"
 modmenu = "18.0.0-alpha.8"
 
 [neoforge]
-minecraft_range = "[26.1,26.2)"
+minecraft_range = "[26.1]"
 fml_range = "[4,)"
 loader = "26.1.0.19-beta"
 

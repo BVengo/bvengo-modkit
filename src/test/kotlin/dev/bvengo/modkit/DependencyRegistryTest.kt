@@ -135,16 +135,18 @@ internal class DependencyRegistryTest {
     }
 
     @Test
-    fun `unsupported YACL platforms and absent target pins fail before project creation`() {
-        val cases = listOf(
-            baseManifest + "\n[dependencies]\nyacl = true",
-            baseManifest.replace("[\"fabric\", \"neoforge\"]", "[\"fabric\"]")
-                .replace("26.3", "26.2") + "\n[dependencies]\nyacl = true",
-        )
-        cases.forEach { text ->
-            val failure = assertThrows(GradleException::class.java) { ManifestReader.read(text, "mod.toml") }
-            assertTrue(failure.message!!.contains("dependencies.yacl"), failure.message)
+    fun `YACL rejects unsupported platforms and selects game specific Fabric artifacts`() {
+        val unsupported = baseManifest + "\n[dependencies]\nyacl = true"
+        val failure = assertThrows(GradleException::class.java) {
+            ManifestReader.read(unsupported, "mod.toml")
         }
+        assertTrue(failure.message!!.contains("dependencies.yacl"), failure.message)
+
+        val supported = baseManifest.replace("[\"fabric\", \"neoforge\"]", "[\"fabric\"]")
+            .replace("26.3", "26.2") + "\n[dependencies]\nyacl = true"
+        val manifest = ManifestReader.read(supported, "mod.toml")
+        val dependency = DependencyRegistry.resolve(manifest, Target("26.2", "fabric")).single()
+        assertEquals("3.9.7+26.2-fabric", dependency.version)
     }
 
     @Test
@@ -169,12 +171,13 @@ internal class DependencyRegistryTest {
     }
 
     @Test
-    fun `all recorded target pins retain the established loader versions`() {
+    fun `all recorded target pins use the selected loader versions`() {
         val expected = mapOf(
-            "26.1" to listOf("0.18.4", "26.1.0.19-beta"),
-            "26.2" to listOf("0.19.3", "26.2.0.7-beta"),
+            "26.1" to listOf("0.19.5", "26.1.0.19-beta"),
+            "26.2" to listOf("0.19.5", "26.2.0.7-beta"),
             "26.3" to listOf("0.19.5", "26.3.0.1-beta"),
         )
+
         expected.forEach { (minecraft, versions) ->
             val pins = listOf("fabric", "neoforge").map { TargetRegistry.load(Target(minecraft, it)) }
             assertEquals(versions, pins.map { it.loaderVersion })

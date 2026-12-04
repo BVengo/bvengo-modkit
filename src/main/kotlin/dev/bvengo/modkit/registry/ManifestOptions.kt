@@ -21,6 +21,12 @@ internal object ManifestOptions {
 
         val fabric = table.getTable("fabric")
         fabric?.checkKeys(setOf("depends", "recommends", "custom"), "metadata.fabric")
+
+        val fabricDepends = fabric?.getTable("depends").stringMap()
+        require("minecraft" !in fabricDepends) {
+            "metadata.fabric.depends cannot replace managed Minecraft compatibility. Use [compatibility]"
+        }
+
         val neoForge = table.getTable("neoforge")
         neoForge?.checkKeys(setOf("depends"), "metadata.neoforge")
         val neoForgeDepends = neoForge?.getTable("depends").stringMap()
@@ -49,7 +55,7 @@ internal object ManifestOptions {
             icon = table.getString("icon")?.also { relativePath(it, "metadata.icon") },
             contact = table.getTable("contact").stringMap(),
             entrypoints = entrypointValues,
-            fabricDepends = fabric?.getTable("depends").stringMap(),
+            fabricDepends = fabricDepends,
             fabricRecommends = fabric?.getTable("recommends").stringMap(),
             fabricCustom = fabric?.getTable("custom")?.let(::objectValues).orEmpty(),
             mixins = mixins(table.getTable("mixins")),
@@ -83,9 +89,41 @@ internal object ManifestOptions {
             val versions = requireNotNull(table.getTable(listOf(minecraft))) {
                 "compatibility.$minecraft must be a table"
             }
-            versions.checkKeys(targets.filter { it.minecraft == minecraft }.map { it.loader }.toSet(),
-                "compatibility.$minecraft")
-            versions.stringMap()
+
+            val allowedLoaders = targets.filter { it.minecraft == minecraft }
+                .map { it.loader }
+                .toSet()
+            versions.checkKeys(allowedLoaders + "minecraft", "compatibility.$minecraft")
+
+            val selector = versions.getString("minecraft")
+
+            if (selector != null) {
+                require(versions.keySet() == setOf("minecraft")) {
+                    "compatibility.$minecraft cannot combine minecraft with loader-native ranges"
+                }
+
+                emptyMap()
+            } else {
+                versions.stringMap()
+            }
+        }
+    }
+
+    fun supportedMinecraft(table: TomlTable?, targets: List<Target>): Map<String, List<String>> {
+        return targets.associate { target ->
+            val selector = table?.getTable(listOf(target.minecraft))?.getString("minecraft")
+
+            val versions = if (selector == null) {
+                listOf(target.minecraft)
+            } else {
+                MinecraftReleases.select(selector, "compatibility.${target.minecraft}.minecraft")
+            }
+
+            require(target.minecraft in versions) {
+                "compatibility.${target.minecraft}.minecraft must include the build version ${target.minecraft}"
+            }
+
+            target.projectName to versions
         }
     }
 

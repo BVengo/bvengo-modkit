@@ -32,9 +32,16 @@ internal object MetadataRenderer {
     }
 
     private fun fabric(manifest: ModManifest, metadata: ModMetadata, values: Map<String, String>): String {
-        val depends = linkedMapOf(
+        val supportedVersions = values["minecraft_versions"]?.split(',')
+        val minecraftRequirement: Any = if (supportedVersions != null && supportedVersions.size > 1) {
+            supportedVersions.map { "=$it" }
+        } else {
+            values.getValue("minecraft_range")
+        }
+
+        val depends = linkedMapOf<String, Any>(
             "fabricloader" to ">=${values.getValue("loader_version")}",
-            "minecraft" to values.getValue("minecraft_range"),
+            "minecraft" to minecraftRequirement,
             "java" to ">=${values.getValue("java_version")}",
         ) + metadata.fabricDepends
         val descriptor = linkedMapOf<String, Any>(

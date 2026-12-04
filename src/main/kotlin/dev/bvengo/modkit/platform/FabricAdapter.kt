@@ -21,7 +21,9 @@ internal class FabricAdapter : LoaderAdapter {
             sourceSet(sources.getByName("client"))
         }
         loom.runConfigs.configureEach {
-            runDirectory.set(project.rootProject.layout.projectDirectory.dir("run/fabric").asFile)
+            val directory = project.rootProject.layout.projectDirectory.dir("run/fabric/${target.minecraft}/$name")
+
+            runDirectory.set(directory.asFile)
         }
 
         project.dependencies.add("minecraft", "com.mojang:minecraft:${target.minecraft}")

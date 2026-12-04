@@ -36,7 +36,10 @@ internal class NeoForgeAdapter : LoaderAdapter {
         neoForge.runs.register("client") {
             client()
             sourceSet.set(client)
-            gameDirectory.set(project.rootProject.layout.projectDirectory.dir("run/neoforge"))
+
+            val directory = project.rootProject.layout.projectDirectory.dir("run/neoforge/${target.minecraft}/client")
+
+            gameDirectory.set(directory)
         }
 
         project.tasks.named("createMinecraftArtifacts") {

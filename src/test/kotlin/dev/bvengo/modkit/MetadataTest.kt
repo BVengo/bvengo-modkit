@@ -68,23 +68,34 @@ internal class MetadataTest {
                 val descriptor = JsonSlurper().parseText(files.getValue("fabric.mod.json")) as Map<*, *>
                 assertEquals(manifest.metadata!!.name, descriptor["name"])
                 assertEquals(manifest.metadata.description, descriptor["description"])
+
                 assertEquals(
-                    mapOf("fabricloader" to ">=0.18.4", "minecraft" to ">=26.3", "java" to ">=25", "fabric-api" to "*"),
+                    mapOf(
+                        "fabricloader" to ">=0.18.4",
+                        "minecraft" to "=26.3",
+                        "java" to ">=25",
+                        "fabric-api" to "*",
+                    ),
                     descriptor["depends"],
                 )
+
                 assertEquals(mapOf("modmenu" to "*"), descriptor["recommends"])
                 assertEquals(mapOf("menu" to mapOf("enabled" to true, "values" to listOf(1, "text"))), descriptor["custom"])
                 assertFalse(files.containsKey("META-INF/neoforge.mods.toml"))
             } else {
                 val descriptor = Toml.parse(files.getValue("META-INF/neoforge.mods.toml"))
                 assertFalse(descriptor.hasErrors(), descriptor.errors().toString())
+
                 val mod = descriptor.getArray("mods")!!.getTable(0)
                 assertEquals(manifest.metadata!!.description, mod.getString("description"))
                 assertEquals(manifest.metadata.name, mod.getString("displayName"))
+
                 val dependencies = descriptor.getArray("dependencies.fixture")!!
-                assertEquals("[26.3,)", dependencies.getTable(1).getString("versionRange"))
+                assertEquals("[26.3]", dependencies.getTable(1).getString("versionRange"))
                 assertEquals("CLIENT", dependencies.getTable(0).getString("side"))
+
                 assertEquals("[4,)", descriptor.getString("loaderVersion"))
+
                 val sharedLibrary = dependencies.getTable(2)
                 assertEquals("bvengomodcore", sharedLibrary.getString("modId"))
                 assertEquals("[0.1.0,0.2.0)", sharedLibrary.getString("versionRange"))
@@ -103,8 +114,12 @@ internal class MetadataTest {
             neoforge = "[26.1]"
         """.trimIndent(), "mod.toml")
         assertEquals("=26.1", manifest.compatibility["26.1"]?.get("fabric"))
-        assertEquals(">=26.1 <26.2", TargetRegistry.load(Target("26.1", "fabric")).minecraftRange)
-        assertEquals("[26.1,26.2)", TargetRegistry.load(Target("26.1", "neoforge")).minecraftRange)
+
+        val fabricPins = TargetRegistry.load(Target("26.1", "fabric"))
+        assertEquals("=26.1", fabricPins.minecraftRange)
+
+        val neoForgePins = TargetRegistry.load(Target("26.1", "neoforge"))
+        assertEquals("[26.1]", neoForgePins.minecraftRange)
     }
 
     @Test
@@ -121,6 +136,7 @@ internal class MetadataTest {
     @Test
     fun `invalid metadata packaging compatibility and dependency scopes fail with source locations`() {
         val invalid = listOf(
+            "$base\n$metadata".replace("fabric-api = \"*\"", "minecraft = \">=26.1\""),
             "$base\n$metadata".replace("environment = \"client\"", "environment = \"server\""),
             "$base\n$metadata".replace("name = 'Fixture \"name\"'", "name = 12"),
             "$base\n$metadata".replace("client = [\"ClientMixin\"]", "client = []"),

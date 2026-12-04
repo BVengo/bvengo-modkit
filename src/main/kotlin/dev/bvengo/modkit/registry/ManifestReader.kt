@@ -27,7 +27,8 @@ object ManifestReader {
 
             val selection = requireNotNull(document.getTable("targets")) { "missing [targets]" }
             selection.checkKeys(setOf("minecraft", "loaders", "vcs"), "targets")
-            val versions = selection.requiredStrings("minecraft")
+            val versionSelectors = selection.requiredStrings("minecraft")
+            val versions = MinecraftReleases.targets(versionSelectors)
             val loaders = selection.requiredStrings("loaders")
             require(loaders.all { it in setOf("fabric", "neoforge") }) {
                 "targets.loaders supports fabric and neoforge only"
@@ -49,6 +50,7 @@ object ManifestReader {
                 packaging = ManifestOptions.packaging(document.getTable("packaging")),
                 mavenPublication = ManifestOptions.publication(document.getTable("publishing")),
                 compatibility = ManifestOptions.compatibility(document.getTable("compatibility"), targets),
+                supportedMinecraft = ManifestOptions.supportedMinecraft(document.getTable("compatibility"), targets),
             )
             targets.forEach { DependencyRegistry.resolve(manifest, it) }
 

@@ -14,6 +14,7 @@ data class ModManifest(
     val packaging: Packaging = Packaging(),
     val mavenPublication: Boolean = false,
     val compatibility: Map<String, Map<String, String>> = emptyMap(),
+    val supportedMinecraft: Map<String, List<String>> = emptyMap(),
 )
 
 /** Consumer-owned identity and loader relationships for generated descriptors. */

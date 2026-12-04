@@ -1,6 +1,7 @@
 package dev.bvengo.modkit.controller
 
 import dev.bvengo.modkit.registry.readManifest
+import dev.bvengo.modkit.tasks.GenerateCompatibilityReport
 import dev.kikugie.stonecutter.controller.StonecutterControllerExtension
 import org.gradle.api.Plugin
 import org.gradle.api.Project
@@ -18,6 +19,14 @@ class ModKitControllerPlugin : Plugin<Project> {
         stonecutter.parameters {
             val target = manifest.targets.single { it.projectName == current.project }
             constants { match(target.loader, "fabric", "neoforge") }
+        }
+
+        val compatibilityReport = project.tasks.register("generateCompatibilityReport", GenerateCompatibilityReport::class.java) {
+            group = "build"
+            description = "Lists declared stable compatibility and dependency coordinates for each binary."
+
+            content.set(CompatibilityReportRenderer.render(manifest))
+            outputFile.set(project.layout.buildDirectory.file("modkit/compatibility.json"))
         }
 
         val artifacts = project.configurations.create("modkitArtifacts") {
@@ -45,7 +54,7 @@ class ModKitControllerPlugin : Plugin<Project> {
         val build = project.tasks.register("build") {
             group = "build"
             description = "Builds every explicitly declared target."
-            dependsOn(collect)
+            dependsOn(collect, compatibilityReport)
         }
         project.tasks.register("buildAll") {
             group = "build"

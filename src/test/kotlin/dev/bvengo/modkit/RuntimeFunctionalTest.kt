@@ -91,7 +91,7 @@ internal class RuntimeFunctionalTest {
                 maxHeapSize = "1G"
             }
         """.trimIndent() + "\n")
-        fixture.write("run/fabric/options.txt", "onboardAccessibility:false")
-        fixture.write("run/neoforge/options.txt", "onboardAccessibility:false")
+        fixture.write("run/fabric/26.3/client/options.txt", "onboardAccessibility:false")
+        fixture.write("run/neoforge/26.3/client/options.txt", "onboardAccessibility:false")
     }
 }
