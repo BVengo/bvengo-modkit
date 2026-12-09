@@ -9,8 +9,8 @@ import org.gradle.api.JavaVersion
 /** Selects explicit targets before Stonecutter creates their projects. */
 class ModKitSettingsPlugin : Plugin<Settings> {
     override fun apply(settings: Settings) {
-        require(settings.gradle.gradleVersion == "9.6.0" && JavaVersion.current() == JavaVersion.VERSION_25) {
-            "ModKit's bootstrap cohort requires Gradle 9.6.0 and Java 25"
+        require(settings.gradle.gradleVersion == "9.8.0" && JavaVersion.current() == JavaVersion.VERSION_25) {
+            "ModKit's bootstrap cohort requires Gradle 9.8.0 and Java 25"
         }
 
         val file = settings.layout.settingsDirectory.file("mod.toml")
