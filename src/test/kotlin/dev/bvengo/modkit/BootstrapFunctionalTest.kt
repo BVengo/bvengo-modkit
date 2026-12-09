@@ -42,11 +42,12 @@ internal class BootstrapFunctionalTest {
         val modPrefix = if (launchScript.toString().endsWith(".cmd")) "fixture%%%%" else "fixture%%"
 
         listOf("main", "client").forEach { sourceSet ->
+            // Gradle resolves Windows temporary-directory aliases in launch paths.
             val output = directory.resolve("versions/26.3-neoforge/build/classes/java/$sourceSet")
-                .toString().replace('\\', '/')
+                .toRealPath().toString().replace('\\', '/')
             assertTrue(
                 launchCommand.contains("$modPrefix$output"),
-                "Prepared NeoForge run must group $sourceSet output: $launchCommand",
+                "Prepared NeoForge run must group $sourceSet output at $output: $launchCommand",
             )
         }
     }
