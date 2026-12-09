@@ -1,0 +1,21 @@
+[minecraft]
+version = "26.4"
+java = 25
+
+[fabric]
+minecraft_range = "=26.4"
+loader = "0.20.1"
+
+[fabric.dependencies]
+fabric_api = "0.169.2+26.4"
+modmenu = "22.0.0-beta.1"
+yacl = "3.9.11+26.4-fabric"
+
+[neoforge]
+minecraft_range = "[26.4]"
+fml_range = "[4,)"
+loader = "26.4.0.0-beta"
+
+[common.dependencies]
+modcore = "0.1.0-mc26.4"
+annotations = "26.1.0"

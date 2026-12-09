@@ -176,6 +176,7 @@ internal class DependencyRegistryTest {
             "26.1" to listOf("0.19.5", "26.1.0.19-beta"),
             "26.2" to listOf("0.19.5", "26.2.0.7-beta"),
             "26.3" to listOf("0.19.5", "26.3.0.1-beta"),
+            "26.4" to listOf("0.20.1", "26.4.0.0-beta"),
         )
 
         expected.forEach { (minecraft, versions) ->

@@ -48,7 +48,26 @@ internal class MinecraftCompatibilityTest {
             parsed.targets.map { it.projectName },
         )
 
-        assertEquals(listOf("26.1", "26.1.1", "26.1.2", "26.2", "26.3"), MinecraftReleases.available)
+        assertEquals(listOf("26.1", "26.1.1", "26.1.2", "26.2", "26.3", "26.4"), MinecraftReleases.available)
+    }
+
+    @Test
+    fun `26_4 targets use separate ModCore binaries and exact release metadata`() {
+        val text = manifest.replace("26.1", "26.4") + "\n[dependencies]\nmodcore = true"
+        val parsed = ManifestReader.read(text, "fixture/mod.toml")
+
+        for (target in parsed.targets) {
+            val pins = TargetRegistry.load(target)
+            val dependency = DependencyRegistry.resolve(parsed, target).single()
+
+            assertEquals(listOf("26.4"), parsed.supportedMinecraft.getValue(target.projectName))
+            assertEquals("dev.bvengo:bvengomodcore-${target.loader}:0.1.0-mc26.4", dependency.coordinate)
+            assertEquals(if (target.loader == "fabric") "=26.4" else "[26.4]", pins.minecraftRange)
+        }
+
+        assertThrows(IllegalArgumentException::class.java) {
+            MinecraftReleases.select("26.5", "fixture")
+        }
     }
 
     @Test

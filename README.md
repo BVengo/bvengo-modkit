@@ -1,11 +1,11 @@
 # ModKit
 
 Shared Gradle tooling for BVengo's Fabric and NeoForge mods. Supports stable
-Minecraft releases from 26.1 through 26.3, including patch releases.
+Minecraft releases from 26.1 through 26.4, including patch releases.
 
 ## Running
 
-Requires Java 25. Use the included Gradle 9.6.0 wrapper.
+Requires Java 25. Use the included Gradle 9.8.0 wrapper.
 
 - `./gradlew check`: unit tests, functional tests and plugin validation.
 - `./gradlew runtimeTest -Pmodkit.test.acceptEula=true`: game runtime tests.

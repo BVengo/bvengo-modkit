@@ -16,8 +16,8 @@ repositories {
 }
 
 dependencies {
-    implementation("dev.kikugie:stonecutter:0.9.8")
-    implementation("net.fabricmc:fabric-loom:1.17.21")
+    implementation("dev.kikugie:stonecutter:0.10.1")
+    implementation("net.fabricmc:fabric-loom:1.19.7")
     implementation("net.neoforged:moddev-gradle:2.0.147")
     implementation("org.tomlj:tomlj:1.1.1")
     // Compare class structure without relocating public consumer APIs.
